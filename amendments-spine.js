@@ -139,4 +139,8 @@
       }
       countEl.textContent = String(Math.max(1, localCount)).padStart(4, "0");
     });
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
 })();

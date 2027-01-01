@@ -560,4 +560,9 @@
       }
       countEl.textContent = String(Math.max(1, localCount)).padStart(4, "0");
     });
+
+  if ("serviceWorker" in navigator) {
+    const swPath = cfg.homeHref === "index.html" ? "./sw.js" : "../sw.js";
+    navigator.serviceWorker.register(swPath).catch(() => {});
+  }
 })();

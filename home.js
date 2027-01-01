@@ -146,6 +146,36 @@
   renderSavedSection();
   window.addEventListener("focus", renderSavedSection);
   window.addEventListener("storage", renderSavedSection);
+
+  // PWA Service Worker & Install Prompt
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  let deferredInstallPrompt = null;
+  const topbarRight = document.querySelector(".topbar-right");
+  const installBtn = document.createElement("button");
+  installBtn.className = "icon-btn";
+  installBtn.textContent = "Install App";
+  installBtn.title = "Install Constitution of India for offline reading";
+  installBtn.style.display = "none";
+  if (topbarRight) {
+    topbarRight.insertBefore(installBtn, themeToggle);
+  }
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    installBtn.style.display = "inline-flex";
+  });
+
+  installBtn.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installBtn.style.display = "none";
+  });
   themeToggle.addEventListener("click", () => {
     const root = document.documentElement;
     const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
