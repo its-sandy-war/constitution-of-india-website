@@ -1294,3 +1294,130 @@ a.next-cue {
   font-size: 1.04rem;
   line-height: 1.7;
 }
+
+/* Bookmarks / Saved Articles */
+.save-btn {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.save-btn:hover {
+  border-color: var(--gold);
+  color: var(--navy);
+}
+
+.save-btn.saved {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.saved-section {
+  margin-bottom: 26px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.saved-section.hidden {
+  display: none;
+}
+
+.saved-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.saved-title {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.saved-clear-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.saved-clear-btn:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.saved-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.saved-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.saved-chip:hover {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.saved-chip-link {
+  text-decoration: none;
+  color: var(--text);
+  font-size: 0.83rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.saved-chip-num {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--navy);
+  font-size: 0.76rem;
+}
+
+.saved-remove-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.saved-remove-btn:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
+}

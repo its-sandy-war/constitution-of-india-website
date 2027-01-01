@@ -87,6 +87,65 @@
   if (savedTheme) {
     document.documentElement.setAttribute("data-theme", savedTheme);
   }
+
+  // Saved Articles (Bookmarks)
+  const SAVED_KEY = "coi_saved_articles";
+  const savedSection = document.getElementById("savedSection");
+
+  function renderSavedSection() {
+    let saved = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+      if (Array.isArray(parsed)) saved = parsed;
+    } catch {
+      saved = [];
+    }
+
+    if (!saved.length) {
+      savedSection.classList.add("hidden");
+      savedSection.innerHTML = "";
+      return;
+    }
+
+    savedSection.classList.remove("hidden");
+    savedSection.innerHTML = `
+      <div class="saved-header">
+        <span class="saved-title">★ Saved Articles (${saved.length})</span>
+        <button id="clearSavedBtn" class="saved-clear-btn">Clear all</button>
+      </div>
+      <div class="saved-grid">
+        ${saved.map(item => `
+          <div class="saved-chip">
+            <a class="saved-chip-link" href="${escapeHtml(item.href)}">
+              <span class="saved-chip-num">${escapeHtml(item.number)}</span>
+              <span>${escapeHtml(item.title)}</span>
+            </a>
+            <button class="saved-remove-btn" data-remove-key="${escapeHtml(item.key)}" title="Remove bookmark" aria-label="Remove ${escapeHtml(item.number)}">×</button>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    savedSection.querySelectorAll(".saved-remove-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const next = saved.filter(s => s.key !== btn.dataset.removeKey);
+        localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+        renderSavedSection();
+      });
+    });
+
+    const clearBtn = document.getElementById("clearSavedBtn");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        localStorage.removeItem(SAVED_KEY);
+        renderSavedSection();
+      });
+    }
+  }
+
+  renderSavedSection();
+  window.addEventListener("focus", renderSavedSection);
+  window.addEventListener("storage", renderSavedSection);
   themeToggle.addEventListener("click", () => {
     const root = document.documentElement;
     const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";

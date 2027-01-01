@@ -49,6 +49,55 @@
   let currentSlideIndex = 0;
   let slides = [];
 
+  const SAVED_KEY = "coi_saved_articles";
+
+  function loadSaved() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeSaved(list) {
+    localStorage.setItem(SAVED_KEY, JSON.stringify(list));
+  }
+
+  function relativeHrefFor(entry) {
+    const hash = `#${slideIdFor(entry)}`;
+    if (cfg.homeHref === "index.html") {
+      return `schedules.html${hash}`;
+    }
+    const pageName = location.pathname.split("/").pop() || "index.html";
+    return `parts/${pageName}${hash}`;
+  }
+
+  function isSavedEntry(entry) {
+    const key = `${activePart.partNumber}:${entry.id}`;
+    return loadSaved().some(item => item.key === key);
+  }
+
+  function toggleSaveEntry(entry) {
+    const key = `${activePart.partNumber}:${entry.id}`;
+    const list = loadSaved();
+    const idx = list.findIndex(item => item.key === key);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+    } else {
+      list.unshift({
+        key,
+        id: entry.id,
+        number: entry.number,
+        title: entry.title,
+        partNumber: activePart.partNumber,
+        href: relativeHrefFor(entry)
+      });
+    }
+    writeSaved(list);
+    return idx < 0;
+  }
+
   function escapeHtml(str) {
     return String(str ?? "")
       .replace(/&/g, "&amp;")
@@ -136,12 +185,17 @@
 
     const cs = entry.caseStudy || {};
 
+    const savedNow = isSavedEntry(entry);
+
     section.innerHTML = `
       <div class="article-header">
         <div class="article-meta">
           <span class="badge badge-article">${escapeHtml(entry.number)}</span>
           <span class="badge badge-category">${escapeHtml(categoryText)}</span>
           ${statusBadge}
+          <button class="save-btn ${savedNow ? "saved" : ""}" data-save-id="${escapeHtml(entry.id)}" aria-pressed="${savedNow}" title="Bookmark this Article">
+            ${savedNow ? "★ Saved" : "☆ Save"}
+          </button>
         </div>
         <h2 class="article-title">${escapeHtml(entry.title)}</h2>
       </div>
@@ -313,10 +367,11 @@
 
     articleList.innerHTML = filtered.map(entry => {
       const id = slideIdFor(entry);
+      const savedMark = isSavedEntry(entry) ? "★ " : "";
       return `
         <li class="article-list-item ${slides[currentSlideIndex]?.id === id ? "active" : ""}" data-id="${escapeHtml(id)}">
           <div class="item-top">
-            <span>${escapeHtml(entry.number)}</span>
+            <span>${savedMark}${escapeHtml(entry.number)}</span>
             <span>${escapeHtml(entry.status === "repealed" ? "Repealed" : "")}</span>
           </div>
           <div class="item-title">${escapeHtml(entry.title)}</div>
@@ -422,6 +477,18 @@
   });
 
   deck.addEventListener("click", e => {
+    const saveBtn = e.target.closest(".save-btn");
+    if (saveBtn) {
+      const entry = articles.find(a => a.id === saveBtn.dataset.saveId);
+      if (entry) {
+        const nowSaved = toggleSaveEntry(entry);
+        saveBtn.classList.toggle("saved", nowSaved);
+        saveBtn.setAttribute("aria-pressed", String(nowSaved));
+        saveBtn.textContent = nowSaved ? "★ Saved" : "☆ Save";
+        renderDrawerList();
+      }
+      return;
+    }
     const btn = e.target.closest(".expand-btn");
     if (!btn) return;
     const card = btn.closest(".card");
@@ -441,16 +508,21 @@
     const targetId = location.hash.slice(1);
     const targetEl = document.getElementById(targetId);
     if (targetEl) {
-      targetEl.scrollIntoView({ behavior: "auto" });
+      deck.style.scrollBehavior = "auto";
+      deck.scrollTop = targetEl.offsetTop;
       updateActiveState(Number(targetEl.dataset.slideIndex));
+      requestAnimationFrame(() => {
+        deck.style.scrollBehavior = "";
+        setupObserver();
+      });
     } else {
       updateActiveState(0);
+      requestAnimationFrame(() => setupObserver());
     }
   } else {
     updateActiveState(0);
+    requestAnimationFrame(() => setupObserver());
   }
-
-  requestAnimationFrame(() => setupObserver());
 
   // Footer Bar & Visit Counter
   const footerBar = document.createElement("footer");
